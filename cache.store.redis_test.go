@@ -73,6 +73,8 @@ func TestCacheStore1(t *testing.T) {
 
 	// List all keys
 	if cacheModels, _, err := cacheStore.List(ctx); err != nil {
+		t.Fatal(err)
+	} else {
 		if len(cacheModels) != 3 {
 			t.Fatalf("wrong number of keys: %d", len(cacheModels))
 		}
@@ -98,7 +100,9 @@ func TestCacheStore1(t *testing.T) {
 	}
 
 	// List all keys
-	if cacheModels, _, err := cacheStore.List(ctx); err == nil {
+	if cacheModels, _, err := cacheStore.List(ctx); err != nil {
+		t.Fatal(err)
+	} else {
 		if len(cacheModels) != 1 {
 			t.Fatalf("wrong number of keys: %d", len(cacheModels))
 		}

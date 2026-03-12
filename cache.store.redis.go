@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"log/slog"
 	"strings"
 	"time"
 
@@ -120,12 +121,13 @@ func (csr *cacheStoreRedis) List(ctx context.Context, opts ...comby.CacheStoreLi
 		}
 	}
 	var items []*comby.CacheModel
-	// TODO: naive implementation, should be replaced with SCAN
-	keys, err := csr.redisClient.Keys(ctx, "*").Result()
-	switch {
-	case err == redis.Nil: // key does not exist
-		return nil, 0, nil
-	case err != nil: // failed to get
+	// Use SCAN instead of Keys("*") to avoid blocking Redis on large datasets.
+	var keys []string
+	iter := csr.redisClient.Scan(ctx, 0, "*", 0).Iterator()
+	for iter.Next(ctx) {
+		keys = append(keys, iter.Val())
+	}
+	if err := iter.Err(); err != nil {
 		return nil, 0, err
 	}
 
@@ -148,7 +150,7 @@ func (csr *cacheStoreRedis) List(ctx context.Context, opts ...comby.CacheStoreLi
 				if strValue, ok := valueToReturn.(string); ok {
 					decryptedValue, err := csr.decryptValue([]byte(strValue))
 					if err != nil {
-						// skip items that fail to decrypt
+						slog.Warn("cache list: skipping item with decryption error", "key", key, "err", err)
 						continue
 					}
 					valueToReturn = decryptedValue
@@ -174,8 +176,7 @@ func (csr *cacheStoreRedis) Delete(ctx context.Context, opts ...comby.CacheStore
 		}
 	}
 	if csr.redisClient != nil {
-		ctx := context.Background()
-		csr.redisClient.Del(ctx, deleteOpts.Key)
+		return csr.redisClient.Del(ctx, deleteOpts.Key).Err()
 	}
 	return nil
 }
@@ -213,11 +214,14 @@ func (csr *cacheStoreRedis) Info(ctx context.Context) (*comby.CacheStoreInfoMode
 	return &comby.CacheStoreInfoModel{
 		StoreType:      "redis",
 		NumItems:       dbTotal,
-		ConnectionInfo: fmt.Sprintf("redis://%s:***@%s/%q", csr.redisOptions.Username, csr.redisOptions.Addr, csr.redisOptions.DB),
+		ConnectionInfo: csr.String(),
 	}, nil
 }
 
 func (csr *cacheStoreRedis) Reset(ctx context.Context) error {
+	if csr.redisClient == nil {
+		return fmt.Errorf("'%s' failed to reset - client not initialized", csr.String())
+	}
 	return csr.redisClient.FlushDB(ctx).Err()
 }
 
