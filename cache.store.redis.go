@@ -50,6 +50,38 @@ func (csr *cacheStoreRedis) Init(ctx context.Context, opts ...comby.CacheStoreOp
 			return err
 		}
 	}
+
+	// Apply pool settings from options, falling back to sensible defaults.
+	if csr.options.PoolSize > 0 {
+		csr.redisOptions.PoolSize = csr.options.PoolSize
+	} else if csr.redisOptions.PoolSize == 0 {
+		csr.redisOptions.PoolSize = 20
+	}
+
+	if csr.options.MinIdleConns > 0 {
+		csr.redisOptions.MinIdleConns = csr.options.MinIdleConns
+	} else if csr.redisOptions.MinIdleConns == 0 {
+		csr.redisOptions.MinIdleConns = 2
+	}
+
+	if csr.options.MaxIdleConns > 0 {
+		csr.redisOptions.MaxIdleConns = csr.options.MaxIdleConns
+	} else if csr.redisOptions.MaxIdleConns == 0 {
+		csr.redisOptions.MaxIdleConns = 10
+	}
+
+	if csr.options.MaxRetries > 0 {
+		csr.redisOptions.MaxRetries = csr.options.MaxRetries
+	} else if csr.redisOptions.MaxRetries == 0 {
+		csr.redisOptions.MaxRetries = 3
+	}
+
+	if csr.options.WriteTimeout > 0 {
+		csr.redisOptions.WriteTimeout = csr.options.WriteTimeout
+	} else if csr.redisOptions.WriteTimeout == 0 {
+		csr.redisOptions.WriteTimeout = 3 * time.Second
+	}
+
 	csr.redisClient = redis.NewClient(csr.redisOptions)
 	return nil
 }
