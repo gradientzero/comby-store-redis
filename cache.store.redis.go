@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/gradientzero/comby/v2"
+	"github.com/gradientzero/comby/v3"
 	"github.com/redis/go-redis/v9"
 )
 
