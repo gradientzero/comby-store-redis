@@ -17,7 +17,7 @@ docker run -d --name redis-stack-server -p 6379:6379 redis/redis-stack-server:la
 
 ## Installation
 
-*comby-store-redis* supports the latest version of comby (v2), requires Go version 1.22+ and is based on Redis client v9.0.0.
+*comby-store-redis* supports the latest version of comby (v3), requires Go version 1.22+ and is based on Redis client v9.0.0.
 
 ```shell
 go get github.com/gradientzero/comby-store-redis
@@ -28,7 +28,7 @@ go get github.com/gradientzero/comby-store-redis
 ```go
 import (
 	"github.com/gradientzero/comby-store-redis"
-	"github.com/gradientzero/comby/v2"
+	"github.com/gradientzero/comby/v3"
 )
 
 // create redis CacheStore
