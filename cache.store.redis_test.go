@@ -7,7 +7,7 @@ import (
 	"time"
 
 	store "github.com/gradientzero/comby-store-redis"
-	"github.com/gradientzero/comby/v2"
+	"github.com/gradientzero/comby/v3"
 )
 
 func TestCacheStore1(t *testing.T) {
